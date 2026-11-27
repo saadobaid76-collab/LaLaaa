@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate v3.0 — Personal AI Study OS</title>
+  <style>
+    :root {
+      --bg: #0b0914;
+      --surface: #151223;
+      --surface-2: #1f1a33;
+      --surface-3: #2a2344;
+      --text: #f4f1ff;
+      --muted: #9e96bf;
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --phys: #3b82f6;
+      --chem: #a855f7;
+      --math: #f97316;
+      --bio: #22c55e;
+      --eng: #06b6d4;
+      --ict: #ec4899;
+    }
+    body.light {
+      --bg: #f5f4fb;
+      --surface: #ffffff;
+      --surface-2: #ede9fa;
+      --surface-3: #e2dcf5;
+      --text: #161226;
+      --muted: #5c547a;
+      --accent: #6d28d9;
+      --accent-soft: rgba(109, 40, 217, 0.12);
+      --border: rgba(22, 18, 38, 0.1);
+      --shadow: 0 10px 26px rgba(34, 24, 70, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 96px;
+      transition: background 0.28s ease, color 0.28s ease;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .app-icon {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      display: grid; place-items: center;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.4);
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+    }
+    .btn.ghost { background: transparent; }
+    input, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 6px;
+      display: flex;
+      gap: 4px;
+      z-index: 90;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Sections & Animations */
+    .tab-page { display: none; animation: fadeSlide 0.26s ease; }
+    .tab-page.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h2, .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(59, 130, 246, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Circular Rings */
+    .ring-wrap { position: relative; width: 92px; height: 92px; display: grid; place-items: center; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-label { position: absolute; font-weight: 700; font-size: 1rem; }
+
+    /* Task List */
+    ul.task-list { list-style: none; padding: 0; margin: 12px 0 0; }
+    ul.task-list li {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 10px 12px; border-radius: 12px;
+      background: var(--surface-2); margin-bottom: 7px;
+      transition: transform 0.15s ease;
+    }
+    .task-left { display: flex; align-items: center; gap: 9px; flex: 1; }
+    .done-text { text-decoration: line-through; opacity: 0.55; }
+    .badge {
+      font-size: 0.72rem; font-weight: 600; padding: 3px 9px;
+      border-radius: 999px; color: #fff; white-space: nowrap;
+    }
+    .del-btn { background: transparent; border: none; color: #f87171; cursor: pointer; font-size: 1rem; }
+
+    /* Pomodoro Layouts */
+    .pomo-circular {
+      display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 0;
+    }
+    .pomo-ring-box { position: relative; width: 200px; height: 200px; display: grid; place-items: center; margin: 10px 0; }
+    .pomo-ring-box svg { transform: rotate(-90deg); }
+    .pomo-time-big { font-size: 2.5rem; font-weight: 800; letter-spacing: 1px; }
+    .pomo-horizontal {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      background: var(--surface-2); padding: 16px 20px; border-radius: 16px; flex-wrap: wrap;
+    }
+    .pomo-bar-track {
+      width: 100%; height: 10px; background: var(--surface-3); border-radius: 999px; overflow: hidden; margin-top: 10px;
+    }
+    .pomo-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #8b5cf6, #3b82f6); width: 100%; transition: width 0.35s ease;
+    }
+
+    /* Draggable Floating Pomodoro */
+    .floating-timer {
+      position: fixed;
+      top: 78px;
+      right: 18px;
+      z-index: 120;
+      background: var(--surface);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.55);
+      border-radius: 16px;
+      padding: 10px 14px;
+      min-width: 185px;
+      cursor: grab;
+      user-select: none;
+      display: none;
+    }
+    .floating-timer.visible { display: block; animation: fadeSlide 0.2s ease; }
+
+    /* Home Screen Widget Preview */
+    .widget-box {
+      background: linear-gradient(145deg, var(--surface-2), var(--surface-3));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; place-items: center; z-index: 150; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; max-width: 480px; width: 100%; padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Progress Bars */
+    .prog-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="app-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>StudyMate <span style="font-size:0.75rem;color:var(--accent);font-weight:700;">v3.0</span></h1>
+        <p id="reminderBanner">Offline AI Study OS • Ready to focus</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" onclick="toggleFloating()">Floating Timer</button>
+      <button class="btn" onclick="openNightReport()">Nightly Report</button>
+      <button class="btn" onclick="toggleTheme()">Dark / Light</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab-dashboard" class="tab-page active">
+    <div class="hero">
+      <div>
+        <div style="font-size:0.76rem;font-weight:700;color:var(--accent);letter-spacing:0.06em;">PERSONAL STUDY SPACE</div>
+        <h2 style="margin:4px 0;font-size:1.45rem;">Make today count.</h2>
+        <div class="muted" id="heroSummary">Track targets, analyze focus balance, and sync your weekly goals automatically.</div>
+      </div>
+      <div class="row">
+        <div class="ring-wrap">
+          <svg width="92" height="92">
+            <circle cx="46" cy="46" r="38" stroke="var(--surface-3)" stroke-width="8" fill="none"/>
+            <circle id="dashOverallCircle" cx="46" cy="46" r="38" stroke="var(--accent)" stroke-width="8" fill="none" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-label" id="dashOverallPct">0%</div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.95rem;">Overall Progress</div>
+          <div class="muted" id="dashOverallDetail">0 / 0 targets</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>Daily Target</h3>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--accent);" id="dashDailyPct">0%</div>
+        <div class="muted" id="dashDailySub">0 / 0 tasks completed</div>
+      </div>
+      <div class="card">
+        <h3>Weekly Auto-Sync</h3>
+        <div style="font-size:1.6rem;font-weight:800;color:#3b82f6;" id="dashWeeklyPct">0%</div>
+        <div class="muted" id="dashWeeklySub">0 / 0 weekly targets</div>
+      </div>
+      <div class="card">
+        <h3>Focus & Break Balance</h3>
+        <div style="font-size:1.6rem;font-weight:800;color:#22c55e;" id="dashFocusMins">0m</div>
+        <div class="muted" id="dashBreakMins">Break: 0m • Healthy ratio</div>
+      </div>
+    </div>
+
+    <!-- Home Screen Widget Preview -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;">Home Screen Widget Preview</h3>
+          <span class="muted">Live Sync</span>
+        </div>
+        <div class="widget-box">
+          <div class="ring-wrap" style="width:74px;height:74px;">
+            <svg width="74" height="74">
+              <circle cx="37" cy="37" r="30" stroke="var(--surface)" stroke-width="7" fill="none"/>
+              <circle id="widgetCircle" cx="37" cy="37" r="30" stroke="#22c55e" stroke-width="7" fill="none" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round"/>
+            </svg>
+            <div class="ring-label" style="font-size:0.86rem;" id="widgetPct">0%</div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:0.95rem;" id="widgetStudiedStatus">Not studied yet today</div>
+            <div class="muted" id="widgetDetails">0 min focused • 0 tasks left</div>
+            <div style="margin-top:6px;font-size:0.78rem;color:var(--accent);font-weight:600;" id="widgetNextReminder">No reminder scheduled</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Quick Add Today's Task</h3>
+        <div class="row" style="margin-top:10px;">
+          <select id="dashSubj">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Higher Math">Higher Math</option>
+            <option value="Biology">Biology</option>
+            <option value="English">English</option>
+            <option value="ICT">ICT</option>
+          </select>
+          <input id="dashTaskInput" type="text" placeholder="e.g. Physics Vector Ch-2" />
+          <button class="btn primary" onclick="addDailyFromDash()">Add</button>
+        </div>
+        <ul class="task-list" id="dashTaskList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DAILY & 2-PART WEEKLY PLANNER -->
+  <section id="tab-planner" class="tab-page">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Daily Study Plan</h2>
+        <div class="muted">Completing a task here automatically marks matching Weekly targets complete.</div>
+        <div class="row" style="margin-top:10px;">
+          <select id="dailySubj">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Higher Math">Higher Math</option>
+            <option value="Biology">Biology</option>
+            <option value="English">English</option>
+            <option value="ICT">ICT</option>
+          </select>
+          <input id="dailyInput" type="text" placeholder="Add today's target..." />
+          <button class="btn primary" onclick="addDailyTask()">Add</button>
+        </div>
+        <ul class="task-list" id="dailyList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;">Weekly Planner (2 Parts)</h2>
+          <div class="row">
+            <button class="btn primary" id="wkPart1Btn" onclick="setWeeklyView('part1')">Part 1: Day-by-Day</button>
+            <button class="btn" id="wkPart2Btn" onclick="setWeeklyView('part2')">Part 2: All Weekly Targets</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <select id="wkDaySelect" style="max-width:105px;">
+            <option>Sat</option><option>Sun</option><option>Mon</option>
+            <option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option>
+          </select>
+          <select id="wkSubjSelect" style="max-width:130px;">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Higher Math">Higher Math</option>
+            <option value="Biology">Biology</option>
+            <option value="English">English</option>
+            <option value="ICT">ICT</option>
+          </select>
+          <input id="wkInput" type="text" placeholder="Weekly target..." />
+          <button class="btn primary" onclick="addWeeklyTask()">Add</button>
+        </div>
+
+        <div id="weeklyPart1Container" style="margin-top:12px;">
+          <div class="row" id="dayChips" style="margin-bottom:8px;"></div>
+          <ul class="task-list" id="weeklyDayList"></ul>
+        </div>
+
+        <div id="weeklyPart2Container" style="display:none;margin-top:12px;">
+          <div class="muted" style="margin-bottom:6px;">All Weekly Targets Combined (Auto-synced with Daily study)</div>
+          <ul class="task-list" id="weeklyAllList"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: POMODORO (DUAL LAYOUT + FLOATING) -->
+  <section id="tab-pomodoro" class="tab-page">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Pomodoro Focus Engine</h2>
+          <div class="muted">Timestamp-accurate countdown (never drifts or runs fast)</div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="layoutCircBtn" onclick="setPomoLayout('circular')">Circular Layout</button>
+          <button class="btn" id="layoutHorizBtn" onclick="setPomoLayout('horizontal')">Horizontal Layout</button>
+          <button class="btn" onclick="toggleFloating()">Floating Window</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:14px;">
+        <button class="btn" id="modeFocusBtn" onclick="setPomoMode('focus')">Focus</button>
+        <button class="btn" id="modeShortBtn" onclick="setPomoMode('short')">Short Break</button>
+        <button class="btn" id="modeLongBtn" onclick="setPomoMode('long')">Long Break</button>
+        <span class="muted" style="margin-left:auto;">Custom (min):</span>
+        <input id="customFocusMin" type="number" min="1" max="180" value="25" style="width:72px;" onchange="updateCustomDurations()" />
+        <input id="customBreakMin" type="number" min="1" max="60" value="5" style="width:72px;" onchange="updateCustomDurations()" />
+      </div>
+
+      <!-- Circular Layout -->
+      <div id="pomoCircularView" class="pomo-circular">
+        <div class="pomo-ring-box">
+          <svg width="200" height="200">
+            <circle cx="100" cy="100" r="88" stroke="var(--surface-2)" stroke-width="11" fill="none"/>
+            <circle id="pomoCircleProg" cx="100" cy="100" r="88" stroke="var(--accent)" stroke-width="11" fill="none" stroke-dasharray="552.92" stroke-dashoffset="0" stroke-linecap="round"/>
+          </svg>
+          <div style="position:absolute;">
+            <div class="pomo-time-big" id="pomoTimeCirc">25:00</div>
+            <div class="muted" id="pomoModeLabelCirc">FOCUS SESSION</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn primary" onclick="togglePomo()" id="pomoStartBtn1">Start</button>
+          <button class="btn" onclick="resetPomo()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Horizontal Layout -->
+      <div id="pomoHorizontalView" style="display:none;">
+        <div class="pomo-horizontal">
+          <div>
+            <div class="muted" id="pomoModeLabelHoriz">FOCUS SESSION</div>
+            <div class="pomo-time-big" id="pomoTimeHoriz">25:00</div>
+          </div>
+          <div class="row">
+            <button class="btn primary" onclick="togglePomo()" id="pomoStartBtn2">Start</button>
+            <button class="btn" onclick="resetPomo()">Reset</button>
+          </div>
+        </div>
+        <div class="pomo-bar-track">
+          <div class="pomo-bar-fill" id="pomoHorizFill"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: OFFLINE AI STUDY INTELLIGENCE & REMINDERS -->
+  <section id="tab-ai" class="tab-page">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Offline AI Study Intelligence</h2>
+        <div class="muted" style="margin-bottom:12px;">Analyzes your study hours, focus/break balance, and incomplete subjects completely offline.</div>
+        <div id="aiInsightsBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="btn primary" style="margin-top:12px;" onclick="applyAdaptivePlan()">Push AI Recommended Tasks to Today</button>
+      </div>
+
+      <div class="card">
+        <h2>Smart Study Reminders</h2>
+        <div class="muted" style="margin-bottom:10px;">Set a study time to receive an instant alert and widget reminder.</div>
+        <div class="row">
+          <input id="remTime" type="time" value="20:00" />
+          <input id="remLabel" type="text" placeholder="e.g. Night Physics Revision" />
+          <button class="btn primary" onclick="addReminder()">Set</button>
+        </div>
+        <ul class="task-list" id="reminderList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: TEXTURED ANALYTICS & BACKUP -->
+  <section id="tab-analytics" class="tab-page">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Subject-Wise Textured Analytics</h2>
+        <div class="muted">Each subject has its own distinct color and SVG pattern texture.</div>
+        <div style="display:flex;align-items:center;gap:20px;margin-top:14px;flex-wrap:wrap;">
+          <svg id="donutSvg" width="180" height="180" viewBox="0 0 180 180">
+            <defs>
+              <pattern id="pat-Physics" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#3b82f6"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.35)" stroke-width="3"/>
+              </pattern>
+              <pattern id="pat-Chemistry" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#a855f7"/>
+                <circle cx="4" cy="4" r="1.8" fill="rgba(255,255,255,0.45)"/>
+              </pattern>
+              <pattern id="pat-HigherMath" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#f97316"/>
+                <path d="M 8 0 L 0 0 0 8" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5"/>
+              </pattern>
+              <pattern id="pat-Biology" width="10" height="6" patternUnits="userSpaceOnUse">
+                <rect width="10" height="6" fill="#22c55e"/>
+                <path d="M0 3 Q2.5 0 5 3 T10 3" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+              </pattern>
+              <pattern id="pat-English" width="6" height="6" patternUnits="userSpaceOnUse">
+                <rect width="6" height="6" fill="#06b6d4"/>
+                <rect x="1" y="1" width="2" height="2" fill="rgba(255,255,255,0.4)"/>
+              </pattern>
+              <pattern id="pat-ICT" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                <rect width="8" height="8" fill="#ec4899"/>
+                <line x1="0" y1="4" x2="8" y2="4" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+              </pattern>
+            </defs>
+            <g id="donutSegments" transform="rotate(-90 90 90)"></g>
+            <circle cx="90" cy="90" r="46" fill="var(--surface)"/>
+            <text x="90" y="95" text-anchor="middle" fill="var(--text)" font-size="16" font-weight="800" id="donutCenterText">0%</text>
+          </svg>
+          <div id="subjectBars" style="flex:1;min-width:210px;display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Local Storage & JSON Backup</h2>
+        <div class="muted" style="margin-bottom:12px;">All progress saves automatically offline. Export a JSON copy anytime for safety.</div>
+        <div class="row">
+          <button class="btn primary" onclick="exportBackup()">Export JSON Backup</button>
+          <button class="btn" onclick="document.getElementById('importInput').click()">Import JSON Backup</button>
+          <input id="importInput" type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn" onclick="openNightReport()">View Tonight's Daily Report</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DRAGGABLE FLOATING POMODORO -->
+<div id="floatingBox" class="floating-timer">
+  <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+    <span style="font-size:0.74rem;font-weight:700;color:var(--accent);" id="floatMode">FOCUS</span>
+    <button class="del-btn" onclick="toggleFloating()" title="Hide floating window (timer keeps running)">✕</button>
+  </div>
+  <div style="font-size:1.55rem;font-weight:800;letter-spacing:0.5px;" id="floatTime">25:00</div>
+  <div class="row" style="margin-top:6px;">
+    <button class="btn primary" style="padding:5px 10px;font-size:0.78rem;" onclick="togglePomo()" id="floatStartBtn">Start</button>
+    <button class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="resetPomo()">Reset</button>
+  </div>
+</div>
+
+<!-- NIGHTLY REPORT MODAL -->
+<div id="nightModal" class="modal-backdrop" onclick="if(event.target===this) closeNightReport()">
+  <div class="modal-card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin:0;">Nightly Progress Report</h2>
+      <button class="del-btn" onclick="closeNightReport()">✕</button>
+    </div>
+    <div id="nightReportBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <button class="btn primary" style="width:100%;margin-top:14px;justify-content:center;" onclick="closeNightReport()">Done</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+  <button class="nav-btn" onclick="switchTab('planner', this)">Daily & Weekly</button>
+  <button class="nav-btn" onclick="switchTab('pomodoro', this)">Pomodoro</button>
+  <button class="nav-btn" onclick="switchTab('ai', this)">AI & Reminders</button>
+  <button class="nav-btn" onclick="switchTab('analytics', this)">Analytics</button>
+</nav>
+
+<script>
+  const KEY = "studymate_v3_full_os";
+  const SUBJECT_COLORS = {
+    "Physics": "#3b82f6",
+    "Chemistry": "#a855f7",
+    "Higher Math": "#f97316",
+    "Biology": "#22c55e",
+    "English": "#06b6d4",
+    "ICT": "#ec4899"
+  };
+
+  let state = {
+    light: false,
+    selectedDay: "Sat",
+    weeklyView: "part1",
+    dailyTasks: [
+      { id: 101, subject: "Physics", title: "Vector practice set", done: true },
+      { id: 102, subject: "Chemistry", title: "Qualitative chemistry revision", done: false },
+      { id: 103, subject: "Higher Math", title: "Matrix & Determinant problems", done: false }
+    ],
+    weeklyTasks: [
+      { id: 201, day: "Sat", subject: "Physics", title: "Vector practice set", done: true },
+      { id: 202, day: "Sun", subject: "Chemistry", title: "Qualitative chemistry revision", done: false },
+      { id: 203, day: "Mon", subject: "Higher Math", title: "Matrix & Determinant problems", done: false },
+      { id: 204, day: "Tue", subject: "Biology", title: "Cell division summary", done: false }
+    ],
+    reminders: [
+      { id: 301, time: "20:30", label: "Nightly Physics & Math Target Check", triggeredToday: false }
+    ],
+    focusMinutes: 50,
+    breakMinutes: 10,
+    pomo: {
+      mode: "focus",
+      layout: "circular",
+      focusMin: 25,
+      shortMin: 5,
+      longMin: 15,
+      totalSec: 25 * 60,
+      remainingSec: 25 * 60,
+      running: false,
+      endTimestamp: null
+    }
+  };
+
+  function load() {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = {
+          ...state,
+          ...parsed,
+          pomo: { ...state.pomo, ...(parsed.pomo || {}), running: false, endTimestamp: null }
+        };
+      }
+    } catch (e) {}
+    document.body.classList.toggle("light", !!state.light);
+    document.getElementById("customFocusMin").value = state.pomo.focusMin;
+    document.getElementById("customBreakMin").value = state.pomo.shortMin;
+    renderAll();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        light: state.light,
+        selectedDay: state.selectedDay,
+        weeklyView: state.weeklyView,
+        dailyTasks: state.dailyTasks,
+        weeklyTasks: state.weeklyTasks,
+        reminders: state.reminders,
+        focusMinutes: state.focusMinutes,
+        breakMinutes: state.breakMinutes,
+        pomo: {
+          mode: state.pomo.mode,
+          layout: state.pomo.layout,
+          focusMin: state.pomo.focusMin,
+          shortMin: state.pomo.shortMin,
+          longMin: state.pomo.longMin,
+          totalSec: state.pomo.totalSec,
+          remainingSec: state.pomo.remainingSec
+        }
+      }));
+    } catch (e) {}
+  }
+
+  function toggleTheme() {
+    state.light = !state.light;
+    document.body.classList.toggle("light", state.light);
+    save();
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab-page").forEach(el => el.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  // Auto-sync Daily <-> Weekly when titles match
+  function syncWeeklyWithDaily(taskTitle, subject, doneState) {
+    const norm = taskTitle.trim().toLowerCase();
+    state.weeklyTasks.forEach(wt => {
+      if (wt.subject === subject && wt.title.trim().toLowerCase() === norm) {
+        wt.done = doneState;
+      }
+    });
+  }
+
+  function addDailyTask(subjOverride, titleOverride) {
+    const subj = subjOverride || document.getElementById("dailySubj").value;
+    const input = document.getElementById("dailyInput");
+    const title = (titleOverride !== undefined ? titleOverride : input.value).trim();
+    if (!title) return;
+    state.dailyTasks.unshift({ id: Date.now() + Math.random(), subject: subj, title, done: false });
+    if (titleOverride === undefined) input.value = "";
+    save();
+    renderAll();
+  }
+
+  function addDailyFromDash() {
+    const subj = document.getElementById("dashSubj").value;
+    const input = document.getElementById("dashTaskInput");
+    const title = input.value.trim();
+    if (!title) return;
+    addDailyTask(subj, title);
+    input.value = "";
+  }
+
+  function toggleDaily(id) {
+    const t = state.dailyTasks.find(x => x.id === id);
+    if (!t) return;
+    t.done = !t.done;
+    syncWeeklyWithDaily(t.title, t.subject, t.done);
+    save();
+    renderAll();
+  }
+
+  function deleteDaily(id) {
+    state.dailyTasks = state.dailyTasks.filter(x => x.id !== id);
+    save();
+    renderAll();
+  }
+
+  function setWeeklyView(view) {
+    state.weeklyView = view;
+    save();
+    renderPlanner();
+  }
+
+  function addWeeklyTask() {
+    const day = document.getElementById("wkDaySelect").value;
+    const subject = document.getElementById("wkSubjSelect").value;
+    const input = document.getElementById("wkInput");
+    const title = input.value.trim();
+    if (!title) return;
+    state.weeklyTasks.unshift({ id: Date.now() + Math.random(), day, subject, title, done: false });
+    input.value = "";
+    save();
+    renderAll();
+  }
+
+  function toggleWeekly(id) {
+    const wt = state.weeklyTasks.find(x => x.id === id);
+    if (!wt) return;
+    wt.done = !wt.done;
+    state.dailyTasks.forEach(dt => {
+      if (dt.subject === wt.subject && dt.title.trim().toLowerCase() === wt.title.trim().toLowerCase()) {
+        dt.done = wt.done;
+      }
+    });
+    save();
+    renderAll();
+  }
+
+  function deleteWeekly(id) {
+    state.weeklyTasks = state.weeklyTasks.filter(x => x.id !== id);
+    save();
+    renderAll();
+  }
+
+  // Pomodoro Logic (Timestamp Accurate)
+  function setPomoLayout(layout) {
+    state.pomo.layout = layout;
+    save();
+    renderPomodoro();
+  }
+
+  function setPomoMode(mode) {
+    state.pomo.running = false;
+    state.pomo.endTimestamp = null;
+    state.pomo.mode = mode;
+    const mins = mode === "focus" ? state.pomo.focusMin : (mode === "short" ? state.pomo.shortMin : state.pomo.longMin);
+    state.pomo.totalSec = mins * 60;
+    state.pomo.remainingSec = mins * 60;
+    save();
+    renderPomodoro();
+  }
+
+  function updateCustomDurations() {
+    const f = Math.max(1, parseInt(document.getElementById("customFocusMin").value || "25", 10));
+    const b = Math.max(1, parseInt(document.getElementById("customBreakMin").value || "5", 10));
+    state.pomo.focusMin = f;
+    state.pomo.shortMin = b;
+    setPomoMode(state.pomo.mode);
+  }
+
+  function togglePomo() {
+    const p = state.pomo;
+    if (!p.running) {
+      p.running = true;
+      p.endTimestamp = Date.now() + p.remainingSec * 1000;
+    } else {
+      p.running = false;
+      p.remainingSec = Math.max(0, Math.round((p.endTimestamp - Date.now()) / 1000));
+      p.endTimestamp = null;
+      save();
+    }
+    renderPomodoro();
+  }
+
+  function resetPomo() {
+    setPomoMode(state.pomo.mode);
+  }
+
+  setInterval(() => {
+    const p = state.pomo;
+    if (p.running && p.endTimestamp) {
+      const left = Math.max(0, Math.round((p.endTimestamp - Date.now()) / 1000));
+      p.remainingSec = left;
+      if (left === 0) {
+        p.running = false;
+        p.endTimestamp = null;
+        if (p.mode === "focus") {
+          state.focusMinutes += p.focusMin;
+        } else {
+          state.breakMinutes += (p.mode === "short" ? p.shortMin : p.longMin);
+        }
+        p.remainingSec = p.totalSec;
+        save();
+        renderAll();
+      } else {
+        renderPomodoro();
+      }
+    }
+    checkReminders();
+  }, 500);
+
+  function toggleFloating() {
+    document.getElementById("floatingBox").classList.toggle("visible");
+    startSystemOverlayTimer();
+  }
+
+  // Draggable floating window
+  (function initDrag() {
+    const box = document.getElementById("floatingBox");
+    let dragging = false, offsetX = 0, offsetY = 0;
+    box.addEventListener("pointerdown", e => {
+      if (e.target.tagName === "BUTTON") return;
+      dragging = true;
+      const rect = box.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      box.style.left = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, e.clientX - offsetX)) + "px";
+      box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, e.clientY - offsetY)) + "px";
+      box.style.right = "auto";
+    });
+    box.addEventListener("pointerup", () => { dragging = false; });
+  })();
+
+  // Reminders
+  function addReminder() {
+    const time = document.getElementById("remTime").value;
+    const label = document.getElementById("remLabel").value.trim() || "Study Session";
+    if (!time) return;
+    state.reminders.push({ id: Date.now(), time, label, triggeredToday: false });
+    document.getElementById("remLabel").value = "";
+    save();
+    renderAll();
+  }
+
+  function deleteReminder(id) {
+    state.reminders = state.reminders.filter(r => r.id !== id);
+    save();
+    renderAll();
+  }
+
+  function checkReminders() {
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    state.reminders.forEach(r => {
+      if (r.time === hhmm && !r.triggeredToday) {
+        r.triggeredToday = true;
+        document.getElementById("reminderBanner").textContent = "Reminder: " + r.label + " (" + r.time + ")";
+        save();
+      }
+    });
+  }
+
+  // Offline AI Analysis
+  function getAiAnalysis() {
+    const f = state.focusMinutes;
+    const b = state.breakMinutes;
+    const ratio = b > 0 ? (f / b).toFixed(1) : f + ":0";
+    let cycleAdvice = "Your focus-to-break ratio is balanced. Stick to 25m Focus / 5m Break.";
+    if (f >= 90 && b < 15) {
+      cycleAdvice = "Burnout Alert: You studied " + f + "m with only " + b + "m break. Switch to 45m Focus / 10m Break.";
+    } else if (f < 30) {
+      cycleAdvice = "Warm-up Mode: Start with a 25m Focus + 5m Short Break cycle to build momentum.";
+    }
+
+    const counts = {};
+    state.dailyTasks.concat(state.weeklyTasks).forEach(t => {
+      if (!t.done) counts[t.subject] = (counts[t.subject] || 0) + 1;
+    });
+    let weakest = "Physics";
+    let maxPending = 0;
+    Object.entries(counts).forEach(([subj, c]) => {
+      if (c > maxPending) { maxPending = c; weakest = subj; }
+    });
+
+    return { ratio, cycleAdvice, weakest, maxPending };
+  }
+
+  function applyAdaptivePlan() {
+    const { weakest } = getAiAnalysis();
+    addDailyTask(weakest, weakest + " — AI Priority Concept & Practice (45m)");
+    switchTab("planner", document.querySelectorAll(".nav-btn")[1]);
+  }
+
+  // Nightly Report
+  function openNightReport() {
+    const total = state.dailyTasks.length;
+    const done = state.dailyTasks.filter(t => t.done).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const { cycleAdvice, weakest } = getAiAnalysis();
+    document.getElementById("nightReportBody").innerHTML = `
+      <div class="card" style="background:var(--surface-2);box-shadow:none;">
+        <div class="muted">Daily Target Completion</div>
+        <div style="font-size:1.5rem;font-weight:800;">${done} / ${total} (${pct}%)</div>
+      </div>
+      <div class="card" style="background:var(--surface-2);box-shadow:none;">
+        <div class="muted">Study & Break Summary</div>
+        <div><strong>${state.focusMinutes} min</strong> focused • <strong>${state.breakMinutes} min</strong> break</div>
+        <div class="muted" style="margin-top:4px;">${cycleAdvice}</div>
+      </div>
+      <div class="card" style="background:var(--surface-2);box-shadow:none;">
+        <div class="muted">Tomorrow's Focus Priority</div>
+        <div>Prioritize <strong>${weakest}</strong> first tomorrow morning.</div>
+      </div>
+    `;
+    document.getElementById("nightModal").classList.add("open");
+  }
+
+  function closeNightReport() {
+    document.getElementById("nightModal").classList.remove("open");
+  }
+
+  // Renderers
+  function renderDashboard() {
+    const dTotal = state.dailyTasks.length;
+    const dDone = state.dailyTasks.filter(t => t.done).length;
+    const dPct = dTotal ? Math.round((dDone / dTotal) * 100) : 0;
+
+    const wTotal = state.weeklyTasks.length;
+    const wDone = state.weeklyTasks.filter(t => t.done).length;
+    const wPct = wTotal ? Math.round((wDone / wTotal) * 100) : 0;
+
+    const allTotal = dTotal + wTotal;
+    const allDone = dDone + wDone;
+    const allPct = allTotal ? Math.round((allDone / allTotal) * 100) : 0;
+
+    document.getElementById("dashOverallPct").textContent = allPct + "%";
+    document.getElementById("dashOverallDetail").textContent = `${allDone} / ${allTotal} targets`;
+    const circ = 238.76;
+    document.getElementById("dashOverallCircle").style.strokeDashoffset = circ - (circ * allPct) / 100;
+
+    document.getElementById("dashDailyPct").textContent = dPct + "%";
+    document.getElementById("dashDailySub").textContent = `${dDone} / ${dTotal} tasks completed`;
+    document.getElementById("dashWeeklyPct").textContent = wPct + "%";
+    document.getElementById("dashWeeklySub").textContent = `${wDone} / ${wTotal} weekly targets`;
+    document.getElementById("dashFocusMins").textContent = state.focusMinutes + "m";
+    document.getElementById("dashBreakMins").textContent = `Break: ${state.breakMinutes}m`;
+
+    // Widget preview
+    const wCirc = 188.5;
+    document.getElementById("widgetCircle").style.strokeDashoffset = wCirc - (wCirc * dPct) / 100;
+    document.getElementById("widgetPct").textContent = dPct + "%";
+    document.getElementById("widgetStudiedStatus").textContent = state.focusMinutes > 0 || dDone > 0 ? "Studied today — Keep going!" : "Not studied yet today";
+    document.getElementById("widgetDetails").textContent = `${state.focusMinutes} min focused • ${dTotal - dDone} tasks left`;
+    document.getElementById("widgetNextReminder").textContent = state.reminders.length
+      ? `Next reminder: ${state.reminders[0].time} (${state.reminders[0].label})`
+      : "No reminder scheduled";
+
+    const list = document.getElementById("dashTaskList");
+    list.innerHTML = "";
+    state.dailyTasks.slice(0, 5).forEach(t => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleDaily(${t.id})" />
+          <span class="badge" style="background:${SUBJECT_COLORS[t.subject] || '#6366f1'}">${t.subject}</span>
+          <span class="${t.done ? 'done-text' : ''}">${t.title}</span>
+        </div>
+        <button class="del-btn" onclick="deleteDaily(${t.id})">✕</button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function renderPlanner() {
+    const dList = document.getElementById("dailyList");
+    dList.innerHTML = "";
+    state.dailyTasks.forEach(t => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleDaily(${t.id})" />
+          <span class="badge" style="background:${SUBJECT_COLORS[t.subject] || '#6366f1'}">${t.subject}</span>
+          <span class="${t.done ? 'done-text' : ''}">${t.title}</span>
+        </div>
+        <button class="del-btn" onclick="deleteDaily(${t.id})">✕</button>
+      `;
+      dList.appendChild(li);
+    });
+
+    const isP1 = state.weeklyView === "part1";
+    document.getElementById("wkPart1Btn").className = isP1 ? "btn primary" : "btn";
+    document.getElementById("wkPart2Btn").className = !isP1 ? "btn primary" : "btn";
+    document.getElementById("weeklyPart1Container").style.display = isP1 ? "block" : "none";
+    document.getElementById("weeklyPart2Container").style.display = !isP1 ? "block" : "none";
+
+    const days = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+    const chips = document.getElementById("dayChips");
+    chips.innerHTML = "";
+    days.forEach(d => {
+      const b = document.createElement("button");
+      b.className = state.selectedDay === d ? "btn primary" : "btn";
+      b.textContent = d;
+      b.onclick = () => { state.selectedDay = d; save(); renderPlanner(); };
+      chips.appendChild(b);
+    });
+
+    const dayList = document.getElementById("weeklyDayList");
+    dayList.innerHTML = "";
+    state.weeklyTasks.filter(w => w.day === state.selectedDay).forEach(w => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" ${w.done ? "checked" : ""} onchange="toggleWeekly(${w.id})" />
+          <span class="badge" style="background:${SUBJECT_COLORS[w.subject] || '#6366f1'}">${w.subject}</span>
+          <span class="${w.done ? 'done-text' : ''}">${w.title}</span>
+        </div>
+        <button class="del-btn" onclick="deleteWeekly(${w.id})">✕</button>
+      `;
+      dayList.appendChild(li);
+    });
+
+    const allList = document.getElementById("weeklyAllList");
+    allList.innerHTML = "";
+    state.weeklyTasks.forEach(w => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" ${w.done ? "checked" : ""} onchange="toggleWeekly(${w.id})" />
+          <span class="badge" style="background:#475569">${w.day}</span>
+          <span class="badge" style="background:${SUBJECT_COLORS[w.subject] || '#6366f1'}">${w.subject}</span>
+          <span class="${w.done ? 'done-text' : ''}">${w.title}</span>
+        </div>
+        <button class="del-btn" onclick="deleteWeekly(${w.id})">✕</button>
+      `;
+      allList.appendChild(li);
+    });
+  }
+
+  function renderPomodoro() {
+    const p = state.pomo;
+    const m = String(Math.floor(p.remainingSec / 60)).padStart(2, "0");
+    const s = String(p.remainingSec % 60).padStart(2, "0");
+    const str = `${m}:${s}`;
+    const modeTitle = p.mode === "focus" ? "FOCUS SESSION" : (p.mode === "short" ? "SHORT BREAK" : "LONG BREAK");
+    const btnText = p.running ? "Pause" : "Start";
+
+    document.getElementById("pomoTimeCirc").textContent = str;
+    document.getElementById("pomoTimeHoriz").textContent = str;
+    document.getElementById("floatTime").textContent = str;
+    document.getElementById("pomoModeLabelCirc").textContent = modeTitle;
+    document.getElementById("pomoModeLabelHoriz").textContent = modeTitle;
+    document.getElementById("floatMode").textContent = modeTitle;
+
+    document.getElementById("pomoStartBtn1").textContent = btnText;
+    document.getElementById("pomoStartBtn2").textContent = btnText;
+    document.getElementById("floatStartBtn").textContent = btnText;
+
+    const isCirc = p.layout === "circular";
+    document.getElementById("pomoCircularView").style.display = isCirc ? "flex" : "none";
+    document.getElementById("pomoHorizontalView").style.display = !isCirc ? "block" : "none";
+    document.getElementById("layoutCircBtn").className = isCirc ? "btn primary" : "btn";
+    document.getElementById("layoutHorizBtn").className = !isCirc ? "btn primary" : "btn";
+
+    const ratio = p.totalSec ? p.remainingSec / p.totalSec : 1;
+    const circ = 552.92;
+    document.getElementById("pomoCircleProg").style.strokeDashoffset = circ * (1 - ratio);
+    document.getElementById("pomoHorizFill").style.width = (ratio * 100) + "%";
+  }
+
+  function renderAiAndReminders() {
+    const { ratio, cycleAdvice, weakest, maxPending } = getAiAnalysis();
+    document.getElementById("aiInsightsBox").innerHTML = `
+      <div class="card" style="background:var(--surface-2);box-shadow:none;">
+        <div class="muted">Focus vs Break Balance</div>
+        <div style="font-weight:700;margin-top:2px;">Ratio: ${ratio} (${state.focusMinutes}m focus / ${state.breakMinutes}m break)</div>
+        <div class="muted" style="margin-top:4px;">${cycleAdvice}</div>
+      </div>
+      <div class="card" style="background:var(--surface-2);box-shadow:none;">
+        <div class="muted">Subject Backlog Detection</div>
+        <div style="font-weight:700;margin-top:2px;">${weakest} (${maxPending} incomplete targets)</div>
+        <div class="muted" style="margin-top:4px;">Recommended next session: 45m deep study on ${weakest}.</div>
+      </div>
+    `;
+
+    const rList = document.getElementById("reminderList");
+    rList.innerHTML = "";
+    state.reminders.forEach(r => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div class="task-left">
+          <span class="badge" style="background:var(--accent)">${r.time}</span>
+          <span>${r.label}</span>
+        </div>
+        <button class="del-btn" onclick="deleteReminder(${r.id})">✕</button>
+      `;
+      rList.appendChild(li);
+    });
+  }
+
+  function renderAnalytics() {
+    const subjects = Object.keys(SUBJECT_COLORS);
+    const all = state.dailyTasks.concat(state.weeklyTasks);
+    const bars = document.getElementById("subjectBars");
+    const segGroup = document.getElementById("donutSegments");
+    bars.innerHTML = "";
+    segGroup.innerHTML = "";
+
+    let totalDoneAll = 0;
+    const stats = subjects.map(s => {
+      const items = all.filter(t => t.subject === s);
+      const done = items.filter(t => t.done).length;
+      totalDoneAll += done;
+      return { subject: s, total: items.length, done };
+    });
+
+    const overallPct = all.length ? Math.round((totalDoneAll / all.length) * 100) : 0;
+    document.getElementById("donutCenterText").textContent = overallPct + "%";
+
+    const radius = 64;
+    const circumference = 2 * Math.PI * radius;
+    let offsetAcc = 0;
+
+    stats.forEach(st => {
+      const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+      const color = SUBJECT_COLORS[st.subject];
+      const patId = "pat-" + st.subject.replace(/\s+/g, "");
+
+      if (totalDoneAll > 0 && st.done > 0) {
+        const sliceLen = (st.done / totalDoneAll) * circumference;
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", "90");
+        circle.setAttribute("cy", "90");
+        circle.setAttribute("r", String(radius));
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", `url(#${patId})`);
+        circle.setAttribute("stroke-width", "26");
+        circle.setAttribute("stroke-dasharray", `${sliceLen} ${circumference}`);
+        circle.setAttribute("stroke-dashoffset", String(-offsetAcc));
+        segGroup.appendChild(circle);
+        offsetAcc += sliceLen;
+      }
+
+      const row = document.createElement("div");
+      row.innerHTML = `
+        <div class="row" style="justify-content:space-between;font-size:0.84rem;">
+          <span><strong style="color:${color};">●</strong> ${st.subject}</span>
+          <span>${st.done}/${st.total} (${pct}%)</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" style="width:${pct}%;background:${color};"></div>
+        </div>
+      `;
+      bars.appendChild(row);
+    });
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "studymate-v3-backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        state = { ...state, ...parsed, pomo: { ...state.pomo, ...(parsed.pomo || {}), running: false, endTimestamp: null } };
+        save();
+        renderAll();
+      } catch (e) {}
+    };
+    reader.readAsText(file);
+  }
+
+  
+  // Bridge to Android Native Home Screen Widget & Overlay Service
+  function syncToAndroidNative() {
+    try {
+      if (window.AndroidBridge) {
+        const dTotal = state.dailyTasks.length;
+        const dDone = state.dailyTasks.filter(t => t.done).length;
+        const dPct = dTotal ? Math.round((dDone / dTotal) * 100) : 0;
+        const studied = (state.focusMinutes > 0 || dDone > 0) ? "Studied today" : "Not studied yet";
+        const remText = state.reminders.length
+          ? `Reminder: ${state.reminders[0].time} (${state.reminders[0].label})`
+          : "No reminder set";
+        window.AndroidBridge.updateWidgetData(
+          studied,
+          dPct,
+          dDone,
+          dTotal,
+          state.focusMinutes,
+          remText
+        );
+      }
+    } catch (e) {}
+  }
+
+  function startSystemOverlayTimer() {
+    try {
+      if (window.AndroidBridge && window.AndroidBridge.startOverlayTimer) {
+        window.AndroidBridge.startOverlayTimer(state.pomo.remainingSec, state.pomo.running);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderPlanner();
+    renderPomodoro();
+    renderAiAndReminders();
+    renderAnalytics();
+    syncToAndroidNative();
+  }
+
+  load();
+</script>
+</body>
+</html>
